@@ -1,5 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Producto } from './interfaces/producto.interface';
+import { CrearProductoDto } from './dto/crear-producto.dto';
+import { ActualizarProductoDto } from './dto/actualizar-producto.dto';
 
 @Injectable()
 export class ProductosService {
@@ -30,6 +32,8 @@ export class ProductosService {
     },
   ];
 
+  private siguienteId = 4;
+
   obtenerTodos(): Producto[] {
     return this.productos;
   }
@@ -58,5 +62,48 @@ export class ProductosService {
       throw new NotFoundException('Producto no encontrado');
 
     return producto;
+  }
+
+  crearProducto(dto: CrearProductoDto): Producto {
+    const existe = this.productos.some((p) => p.codigoBarras === dto.codigoBarras);
+
+    if (existe) throw new ConflictException("El codigo de barras ya existe")
+    
+    const id = this.siguienteId++;
+      
+    const producto: Producto = {
+      id: id,
+      codigoBarras: dto.codigoBarras,
+      nombre: dto.nombre,
+      precio: dto.precio,
+      stock: dto.stock,
+      activo: true,
+    };
+
+    this.productos.push(producto);
+
+    return producto;
+  }
+
+  actualizarProducto(id: number, dto: ActualizarProductoDto): Producto {
+
+    const producto = this.obtenerPorId(id);
+
+    const indiceProducto = this.productos.findIndex((p) => p.id === id);
+
+    if (dto.codigoBarras !== undefined) {
+      const existe = this.productos.some((p) => p.codigoBarras === dto.codigoBarras && p.id !== id);
+      if (existe) throw new ConflictException("Ya existe este codigo de barras en otro producto.");
+    }
+
+    const productoActualizado = {
+      ...producto,
+      ...dto
+    }
+
+    this.productos[indiceProducto] = productoActualizado;
+
+    return productoActualizado;
+
   }
 }

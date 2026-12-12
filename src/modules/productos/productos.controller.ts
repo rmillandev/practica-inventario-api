@@ -1,5 +1,7 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { ProductosService } from './productos.service';
+import { CrearProductoDto } from './dto/crear-producto.dto';
+import { ActualizarProductoDto } from './dto/actualizar-producto.dto';
 
 @Controller('productos')
 export class ProductosController {
@@ -25,8 +27,18 @@ export class ProductosController {
     return this.productoService.buscarPorCodigoBarras(codBarras);
   }
 
+  @Post()
+  crear(@Body() dto: CrearProductoDto) {
+    return this.productoService.crearProducto(dto);
+  }
+
   @Get(':id')
   obtenerPorId(@Param('id', ParseIntPipe) id: number) {
     return this.productoService.obtenerPorId(id);
+  }
+
+  @Patch(':id')
+  actualizarProducto(@Param('id', ParseIntPipe) id: number, @Body() dto: ActualizarProductoDto) {
+    return this.productoService.actualizarProducto(id, dto);
   }
 }
