@@ -86,7 +86,6 @@ export class ProductosService {
   }
 
   actualizarProducto(id: number, dto: ActualizarProductoDto): Producto {
-
     const producto = this.obtenerPorId(id);
 
     const indiceProducto = this.productos.findIndex((p) => p.id === id);
@@ -104,6 +103,35 @@ export class ProductosService {
     this.productos[indiceProducto] = productoActualizado;
 
     return productoActualizado;
+  }
 
+  eliminarProducto(id: number): void {
+    const indiceProducto = this.productos.findIndex((p) => p.id === id);
+
+    if (indiceProducto === -1) throw new NotFoundException("Este producto no existe");
+
+    this.productos.splice(indiceProducto, 1);
+  }
+
+  desactivarProducto(id: number): Producto {
+    const producto = this.obtenerPorId(id);
+    
+    const productoDesactivado:Producto = {
+      ...producto,
+      activo: false
+    };
+
+    return productoDesactivado;
+  }
+
+  activarProducto(id: number): Producto {
+    const producto = this.obtenerPorId(id);
+    
+    const productoDesactivado:Producto = {
+      ...producto,
+      activo: true
+    };
+
+    return productoDesactivado;
   }
 }

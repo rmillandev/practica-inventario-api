@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { ProductosService } from './productos.service';
 import { CrearProductoDto } from './dto/crear-producto.dto';
 import { ActualizarProductoDto } from './dto/actualizar-producto.dto';
@@ -40,5 +40,21 @@ export class ProductosController {
   @Patch(':id')
   actualizarProducto(@Param('id', ParseIntPipe) id: number, @Body() dto: ActualizarProductoDto) {
     return this.productoService.actualizarProducto(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  eliminarProducto(@Param('id', ParseIntPipe) id: number) {
+    return this.productoService.eliminarProducto(id);
+  }
+
+  @Patch(':id/desactivar')
+  desactivarProducto(@Param('id', ParseIntPipe) id: number) {
+    return this.productoService.desactivarProducto(id);
+  }
+
+  @Patch(':id/activar')
+  activarProducto(@Param('id', ParseIntPipe) id: number) {
+    return this.productoService.activarProducto(id);
   }
 }
