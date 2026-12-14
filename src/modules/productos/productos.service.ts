@@ -1,45 +1,23 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Producto } from './interfaces/producto.interface';
 import { CrearProductoDto } from './dto/crear-producto.dto';
 import { ActualizarProductoDto } from './dto/actualizar-producto.dto';
+import { ProductosRepository } from './repositories/productos.repository';
 
 @Injectable()
 export class ProductosService {
-  private productos: Producto[] = [
-    {
-      id: 1,
-      codigoBarras: '770001',
-      nombre: 'Camisa',
-      precio: 50000,
-      stock: 20,
-      activo: true,
-    },
-    {
-      id: 2,
-      codigoBarras: '770002',
-      nombre: 'Pantalon',
-      precio: 80000,
-      stock: 15,
-      activo: true,
-    },
-    {
-      id: 3,
-      codigoBarras: '770003',
-      nombre: 'Zapatos',
-      precio: 120000,
-      stock: 0,
-      activo: false,
-    },
-  ];
-
-  private siguienteId = 4;
+  constructor(private readonly repository: ProductosRepository) {}
 
   obtenerTodos(): Producto[] {
-    return this.productos;
+    return this.repository.obtenerTodos();
   }
 
   obtenerPorId(id: number): Producto {
-    const producto = this.productos.find((p) => id === p.id);
+    const producto = this.repository.obtenerPorId(id);
 
     if (producto === undefined)
       throw new NotFoundException('Producto no encontrado');
@@ -48,15 +26,15 @@ export class ProductosService {
   }
 
   obtenerActivos(): Producto[] {
-    return this.productos.filter((p) => p.activo === true);
+    return this.repository.obtenerActivos();
   }
 
   obtenerSinStock(): Producto[] {
-    return this.productos.filter((p) => p.stock === 0);
+    return this.repository.obtenerSinStock();
   }
 
   buscarPorCodigoBarras(codBarras: string): Producto {
-    const producto = this.productos.find((p) => p.codigoBarras === codBarras);
+    const producto = this.repository.buscarPorCodigoBarras(codBarras);
 
     if (producto === undefined)
       throw new NotFoundException('Producto no encontrado');
@@ -65,14 +43,11 @@ export class ProductosService {
   }
 
   crearProducto(dto: CrearProductoDto): Producto {
-    const existe = this.productos.some((p) => p.codigoBarras === dto.codigoBarras);
+    const existe = this.repository.existeCodigoBarras(dto.codigoBarras);
 
-    if (existe) throw new ConflictException("El codigo de barras ya existe")
-    
-    const id = this.siguienteId++;
-      
-    const producto: Producto = {
-      id: id,
+    if (existe) throw new ConflictException('El codigo de barras ya existe');
+
+    const datos: Omit<Producto, 'id'> = {
       codigoBarras: dto.codigoBarras,
       nombre: dto.nombre,
       precio: dto.precio,
@@ -80,52 +55,72 @@ export class ProductosService {
       activo: true,
     };
 
-    this.productos.push(producto);
+    const productoCreado = this.repository.crear(datos);
 
-    return producto;
+    return productoCreado;
   }
 
   actualizarProducto(id: number, dto: ActualizarProductoDto): Producto {
     const producto = this.obtenerPorId(id);
 
-    const indiceProducto = this.productos.findIndex((p) => p.id === id);
-
     if (dto.codigoBarras !== undefined) {
-      const existe = this.productos.some((p) => p.codigoBarras === dto.codigoBarras && p.id !== id);
-      if (existe) throw new ConflictException("Ya existe este codigo de barras en otro producto.");
+      const existe = this.repository.existeCodigoBarras(dto.codigoBarras, id);
+      if (existe)
+        throw new ConflictException(
+          'Ya existe este codigo de barras en otro producto.',
+        );
     }
 
     const productoActualizado = {
       ...producto,
-      ...dto
+      ...dto,
+    };
+
+    const resultado = this.repository.actualizar(productoActualizado);
+
+    if (resultado === undefined) {
+      throw new NotFoundException('Producto no encontrado');
     }
 
-    this.productos[indiceProducto] = productoActualizado;
-
-    return productoActualizado;
+    return resultado;
   }
 
   eliminarProducto(id: number): void {
-    const indiceProducto = this.productos.findIndex((p) => p.id === id);
-
-    if (indiceProducto === -1) throw new NotFoundException("Este producto no existe");
-
-    this.productos.splice(indiceProducto, 1);
+    const eliminado = this.repository.eliminar(id);
+    if (!eliminado) throw new NotFoundException('Este producto no existe');
   }
 
   desactivarProducto(id: number): Producto {
     const producto = this.obtenerPorId(id);
 
-    producto.activo = false;
+    const productoDesactivado: Producto = {
+      ...producto,
+      activo: false,
+    };
 
-    return producto;
+    const resultado = this.repository.actualizar(productoDesactivado);
+
+    if (resultado === undefined) {
+      throw new NotFoundException('Producto no encontrado');
+    }
+
+    return resultado;
   }
 
   activarProducto(id: number): Producto {
     const producto = this.obtenerPorId(id);
 
-    producto.activo = true;
+    const productoDesactivado: Producto = {
+      ...producto,
+      activo: true,
+    };
 
-    return producto;
+    const resultado = this.repository.actualizar(productoDesactivado);
+
+    if (resultado === undefined) {
+      throw new NotFoundException('Producto no encontrado');
+    }
+
+    return resultado;
   }
 }
