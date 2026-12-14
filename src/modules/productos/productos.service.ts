@@ -115,23 +115,17 @@ export class ProductosService {
 
   desactivarProducto(id: number): Producto {
     const producto = this.obtenerPorId(id);
-    
-    const productoDesactivado:Producto = {
-      ...producto,
-      activo: false
-    };
 
-    return productoDesactivado;
+    producto.activo = false;
+
+    return producto;
   }
 
   activarProducto(id: number): Producto {
     const producto = this.obtenerPorId(id);
-    
-    const productoDesactivado:Producto = {
-      ...producto,
-      activo: true
-    };
 
-    return productoDesactivado;
+    producto.activo = true;
+
+    return producto;
   }
 }
