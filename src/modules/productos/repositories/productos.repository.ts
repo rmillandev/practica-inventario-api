@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Producto } from '../interfaces/producto.interface';
+import { Repository } from '../../../common/interfaces/repository.interface';
 
 @Injectable()
-export class ProductosRepository {
+export class ProductosRepository implements Repository<Producto> {
   private productos: Producto[] = [
     {
       id: 1,
